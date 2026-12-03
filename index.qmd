@@ -39,10 +39,11 @@ library(tidyverse)
 library(car)
 library(bestglm)
 library(dplyr)
-data_set <- read_csv2("data/student-mat.csv")
-head(data_set)
+data_set <- read_csv2("data/student-mat.csv") |>
+  select(-G1, -G2, -school, -reason, -traveltime)
+summary(data_set) 
 
-# Changes the variables to doubles
+# Select the variables that are doubles
 dat_set <- data_set|>
     select_if(is.double)
 
@@ -61,15 +62,42 @@ mar=c(0,0,5,0))
 
 **Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
 
-### Method 1: 
-Best Subsets to select the Best Predictors
+### Method 1: Best Subsets to select the Best Predictors
 
 ```{r}
+# VIF ANALYSIS 
+# make a model with everything
+everything_mod <- lm(G3 ~ ., data = data_set)
+
 # vif for the full model
-vif(starting_mod) |> round(2)
+vifs = vif(everything_mod) |> round(2)
 
 # maximum VIF, mean VIF
-c(max_vif = max(vif(starting_mod)), mean_vif = mean(vif(starting_mod)))
+c(max_vif = max(vif(everything_mod)), mean_vif = mean(vif(everything_mod)))
+
+# remove everything with VIF above two
+data_set2 = data_set |>
+  select(-Medu, -Fedu, -Dalc, -address, -guardian, -internet, -health, -nursery, -famsup, -schoolsup, -Mjob, -Fjob, -paid)
+head(data_set2)
+
+# Best Subsets
+bestglm_data <- data_set2 |>
+  mutate(across(where(is.character), as.factor)) |>
+  relocate(G3, .after = last_col()) |>
+  as.data.frame()
+
+best_subsets_bic <- bestglm(
+  bestglm_data,
+  IC = "BIC",
+  method = "exhaustive",
+  TopModels = 5
+)
+
+best_subsets_bic$BestModels
+
+
+
+
 
 # Influence and Leverage
 mod_influence <- dat_set |>
@@ -84,20 +112,7 @@ mod_influence |> slice_max(leverage, n = 3) |> select(row, leverage)
 mod_influence |> slice_max(abs(std_resid), n = 3) |> select(row, std_resid)
 mod_influence |> slice_max(cooks_d, n = 3) |> select(row, cooks_d)
 
-# Best Subsets
-bestglm_data <- dat_set |>
-  mutate(across(where(is.character), as.factor)) |>
-  relocate(G3, .after = last_col()) |>
-  as.data.frame()
 
-best_subsets_bic <- bestglm(
-  bestglm_data,
-  IC = "BIC",
-  method = "exhaustive",
-  TopModels = 5
-)
-
-best_subsets_bic$BestModels
 ```
 
 
