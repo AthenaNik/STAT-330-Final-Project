@@ -48,7 +48,7 @@ dat_set <- data_set|>
     select_if(is.double)
 
 # This is a starting model that includes only the numeric variables
-starting_mod <- lm(G3 ~ Medu + Fedu + traveltime + studytime + failures + famrel + freetime + goout + Dalc + Walc + health + absences, data = dat_set)
+starting_mod <- lm(G3 ~ Medu + Fedu + studytime + failures + famrel + freetime + goout + Dalc + Walc + health + absences, data = dat_set)
 summary(starting_mod)
 ```
 
