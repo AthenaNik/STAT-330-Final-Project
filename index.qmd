@@ -39,22 +39,26 @@ library(tidyverse)
 library(car)
 library(bestglm)
 library(dplyr)
+library(glmnet)
+library(rsample)
+
+# We removed G2 and G3 because they are collinear with G3. Dalc was also removed because it was collinear with Walc. Medu is removed because it is very similar to Mjob
 data_set <- read_csv2("data/student-mat.csv") |>
-  select(-G1, -G2, -school, -reason, -traveltime)
+  select(-G1, -G2, -Dalc, -Mjob)
 summary(data_set) 
 
 # Select the variables that are doubles
-dat_set <- data_set|>
+data_set1 <- data_set|>
     select_if(is.double)
 
 # This is a starting model that includes only the numeric variables
-starting_mod <- lm(G3 ~ Medu + Fedu + studytime + failures + famrel + freetime + goout + Dalc + Walc + health + absences, data = dat_set)
+starting_mod <- lm(G3 ~ Medu + Fedu + studytime + failures + famrel + freetime + goout + Walc + health + absences, data = data_set1)
 summary(starting_mod)
 ```
 
 ```{r}
-# Corrplot
-corrplot::corrplot(cor(dat_set), method = "circle", type = "upper", diag = FALSE, title = "Correlation Plot for Student Grades and Explanatory Variables",
+ # Corrplot
+corrplot::corrplot(cor(data_set1), method = "circle", type = "upper", diag = FALSE, title = "Correlation Plot for Student Grades and Explanatory Variables",
 mar=c(0,0,5,0))
 ```
 
@@ -65,23 +69,59 @@ mar=c(0,0,5,0))
 ### Method 1: Best Subsets to select the Best Predictors
 
 ```{r}
-# VIF ANALYSIS 
-# make a model with everything
-everything_mod <- lm(G3 ~ ., data = data_set)
+# We need to remove some predictor variables
+# Lasso using MSE. We chose not to use Best Subsets because we had more than 15 candidate predictors. 
+set.seed(330)
 
-# vif for the full model
-vifs = vif(everything_mod) |> round(2)
+data_x <- model.matrix(G3 ~ ., data = data_set)[, -1, drop = FALSE]
+data_y <- data_set$G3
 
-# maximum VIF, mean VIF
-c(max_vif = max(vif(everything_mod)), mean_vif = mean(vif(everything_mod)))
+data_lasso_cv <- cv.glmnet(
+  x = data_x,
+  y = data_y,
+  alpha = 1,
+  type.measure = "mse",
+  nfolds = 10
+)
 
-# remove everything with VIF above two
-data_set2 = data_set |>
-  select(-Medu, -Fedu, -Dalc, -address, -guardian, -internet, -health, -nursery, -famsup, -schoolsup, -Mjob, -Fjob, -paid)
-head(data_set2)
+plot(data_lasso_cv)
 
-# Best Subsets
-bestglm_data <- data_set2 |>
+data_lasso_coef <- as.matrix(
+  coef(data_lasso_cv, s = "lambda.min")
+)
+data_lasso_coef
+
+data_lasso_vars <- setdiff(
+  rownames(data_lasso_coef)[data_lasso_coef[, 1] != 0],
+  "(Intercept)"
+)
+data_lasso_vars
+
+# We want to see if adding a larger penalty will decrease the model size 
+coef_1se <- as.matrix(
+  coef(data_lasso_cv, s = "lambda.1se")
+)
+
+vars_1se <- setdiff(
+  rownames(coef_1se)[coef_1se[, 1] != 0],
+  "(Intercept)"
+)
+vars_1se
+
+# 1se only includes failures. That will defininetely be included in the final model. We will now remove the rest of the variables that LASSO excluded. 
+data_set2 <- data_set |>
+  select(-school, -guardian, -nursery, -Walc)
+
+# Model with data_set2
+lasso_mod_min <- lm(G3 ~ ., data = data_set2)
+
+
+### Best Subsets 
+# Best subsets requires 15 variables. We are going to remove some. 
+data_set3 <- data_set2 |>
+  select(-address, -internet, -health, -activities, -schoolsup, -Fjob, -paid, -reason, -traveltime)
+
+bestglm_data <- data_set3 |>
   mutate(across(where(is.character), as.factor)) |>
   relocate(G3, .after = last_col()) |>
   as.data.frame()
@@ -95,17 +135,91 @@ best_subsets_bic <- bestglm(
 
 best_subsets_bic$BestModels
 
+# Compare Models
+# Make a model with everything
+full_mod <- lm(G3 ~ ., data = data_set)
+starting_mod <- lm(G3 ~ Medu + Fedu + studytime + failures + famrel + freetime + goout + Walc + health + absences, data = data_set)
+lasso_mod_1se <- lm(G3 ~ failures, data = data_set)
+best_subsets1 <- lm(G3 ~ Medu + failures, data = data_set)
+best_subsets2 <- lm(G3 ~ sex + Medu + failures, data = data_set)
+
+# Helper function to fit on training fold and score MSE on held-out fold
+fit_and_score_mse <- function(split, formula_obj) {
+  train_d <- analysis(split)
+  test_d  <- assessment(split)
+  
+  fit <- lm(formula_obj, data = train_d)
+  preds <- predict(fit, newdata = test_d)
+  
+  mean((test_d$G3 - preds)^2)
+}
+
+# 10-fold CV repeated 10 times (100 total splits)
+set.seed(330)
+folds <- vfold_cv(data_set, v = 10, repeats = 10)
+
+cv_results <- folds |>
+  mutate(
+    full      = map_dbl(splits, fit_and_score_mse, formula_obj = formula(full_mod)),
+    starting  = map_dbl(splits, fit_and_score_mse, formula_obj = formula(starting_mod)),
+    lasso_1se = map_dbl(splits, fit_and_score_mse, formula_obj = formula(lasso_mod_1se)),
+    best_sub1 = map_dbl(splits, fit_and_score_mse, formula_obj = formula(best_subsets1)),
+    best_sub2 = map_dbl(splits, fit_and_score_mse, formula_obj = formula(best_subsets2))
+  ) |>
+  select(full, starting, lasso_1se, best_sub1, best_sub2) |>
+  pivot_longer(everything(), names_to = "model", values_to = "mse")
+
+# Summary table (ranked from lowest to highest mean CV MSE)
+cv_results |>
+  group_by(model) |>
+  summarise(
+    mean_mse = mean(mse),
+    sd_mse   = sd(mse),
+    .groups  = "drop"
+  ) |>
+  arrange(mean_mse)
+
+# Boxplot comparison
+ggplot(cv_results, aes(x = reorder(model, mse), y = mse, fill = model)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(x = "Model", y = "Held-out MSE") +
+  theme_minimal()
+
+# Test whether best subsets v. 1 or v. 2 are better
+paired_diffs <- folds |>  
+  mutate(  
+    best_sub1 = map_dbl(splits, fit_and_score_mse, formula_obj = formula(best_subsets1)),  
+    best_sub2 = map_dbl(splits, fit_and_score_mse, formula_obj = formula(best_subsets2)),  
+    diff_mse = best_sub1 - best_sub2  
+  )  
+
+paired_diffs |>  
+  summarise(  
+    mean_diff = mean(diff_mse),  
+    sd_diff = sd(diff_mse),  
+    prop_best1_better = mean(diff_mse < 0)  
+  )  
+
+ggplot(paired_diffs, aes(x = diff_mse)) +  
+  geom_histogram(bins = 20, fill = "steelblue", color = "white") +  
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") +  
+  labs(x = "MSE Difference (best_sub1 - best_sub2)", y = "Count") +  
+  theme_minimal()
 
 
+# FINAL MODEL
+final_mod <- best_subsets1
 
+# maximum VIF, mean VIF
+c(max_vif = max(vif(final_mod)), mean_vif = mean(vif(final_mod)))
 
 # Influence and Leverage
-mod_influence <- dat_set |>
+mod_influence <- data_set |>
   mutate(
     row = row_number(),
-    leverage = hatvalues(starting_mod),
-    std_resid = rstandard(starting_mod),
-    cooks_d = cooks.distance(starting_mod)
+    leverage = hatvalues(final_mod),
+    std_resid = rstandard(final_mod),
+    cooks_d = cooks.distance(final_mod)
   )
 
 mod_influence |> slice_max(leverage, n = 3) |> select(row, leverage)
