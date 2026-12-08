@@ -8,25 +8,19 @@ description: "A student project website, built with GitHub pages, which examines
 
 **Narrative word count:** Replace with a number from 750 to 1,000.
 
-::: {.callout-tip}
-This template suggests one way to tell the story. You may rename, combine, or reorder 
-headings and add, remove, or move code chunks. Use plots, tables, selected model output, 
-and prose in whatever combination best communicates your evidence. Keep every required 
-part easy to find, use no more than four primary figures or tables, and delete this note 
-and all bold prompts before submitting.
+::: callout-tip
+This template suggests one way to tell the story. You may rename, combine, or reorder headings and add, remove, or move code chunks. Use plots, tables, selected model output, and prose in whatever combination best communicates your evidence. Keep every required part easy to find, use no more than four primary figures or tables, and delete this note and all bold prompts before submitting.
 :::
 
 ## The question
-Student's grades often act as a filter for further opportunity, whether it be further schooling, scholarships, or job opportunities. By understanding what best predicts academic success teachers, parents, and students can best set themselves up for success both during their education and afterward. Using data collected from two different Portuguese schools, we intend to find out which predictors in the dataset are the best at predicting final grades in secondary education in Portuguese schools. We would also like to investigate specific relationships, such as that between student’s relationships (familial and friends) and their final grade in math. The intended audience is both educators and students in secondary Portuguese education. 
 
-We found our data on the UCI Machine Learning Library. There are 395 columns and 33 columns seen in the data set, representing 395 individual students from two Portuguese high schools. There are 33 features recorded for each student, recording grades, demographic, school, and social information. This data was collected using school reports and questionnaires. For this project, we will be using final grade in mathematics as the response, which is a numeric variable from 0 to 20. There are many candidate predictors as detailed below. We are specifically interested in the number of absences, age, quality of family relationships and time spent going out with friends. Because this data numerically describes the quality of student’s relationships, it should be able to help answer our question of how those relationships relate to their final grade in math. The data is limited because all of the numeric variables are integers, and many of them are actually categorical. 
+Student's grades often act as a filter for further opportunity, whether it be further schooling, scholarships, or job opportunities. By understanding what best predicts academic success teachers, parents, and students can best set themselves up for success both during their education and afterward. Using data collected from two different Portuguese schools, we intend to find out which predictors in the dataset are the best at predicting final grades in secondary education in Portuguese schools. We would also like to investigate specific relationships, such as that between student’s relationships (familial and friends) and their final grade in math. The intended audience is both educators and students in secondary Portuguese education.
+
+We found our data on the UCI Machine Learning Library. There are 395 columns and 33 columns seen in the data set, representing 395 individual students from two Portuguese high schools. There are 33 features recorded for each student, recording grades, demographic, school, and social information. This data was collected using school reports and questionnaires. For this project, we will be using final grade in mathematics as the response, which is a numeric variable from 0 to 20. There are many candidate predictors as detailed below. We are specifically interested in the number of absences, age, quality of family relationships and time spent going out with friends. Because this data numerically describes the quality of student’s relationships, it should be able to help answer our question of how those relationships relate to their final grade in math. The data is limited because all of the numeric variables are integers, and many of them are actually categorical.
 
 ## What the baseline shows
 
-Our initial model only uses the numeric variables within the dataset. We found that it did not do
-a good job of predicting final grades in math for Portuguese students. In fact, the predictors only 
-accounted for about 15% of the response. The p-value was significant at 2.266e-11, which suggests that some
-of the predictors should be kept. This suggests that we need to identify different predictors, which we could do through best subsets.
+Our initial model only uses the numeric variables within the dataset. We found that it did not do a good job of predicting final grades in math for Portuguese students. In fact, the predictors only accounted for about 15% of the response. The p-value was significant at 2.266e-11, which suggests that some of the predictors should be kept. This suggests that we need to identify different predictors, which we could do through best subsets.
 
 One significant coefficient is how much time the student spends going out a week- which was measured in the survey on a scale of 1 to 5. According to this model, holding all other included predictors constant, if the amount of time spent going out with friends increases by 1 objective unit (on the survey scale), we estimate that the student's final grade would decrease by 0.652 points (on a scale from 1 to 20) on average.
 
@@ -229,7 +223,6 @@ mod_influence |> slice_max(cooks_d, n = 3) |> select(row, cooks_d)
 
 ```
 
-
 ### Replace with a question or finding
 
 **Present one method and its most useful evidence.**
@@ -252,7 +245,10 @@ mod_influence |> slice_max(cooks_d, n = 3) |> select(row, cooks_d)
 
 ```{r}
 # Implement the verified extension or show its most useful result.
+
 ```
+
+We used AI to make an application that allow the user to pick which variables are included in the model and show the RMSE of the specific model and a plot of the fitted model line through the datapoints. The app have options to turn on or off the different predictors in the model and see how that affects the model fit on the response variable (the student's final grade). It's basis is the starting model which only includes the numeric variables.
 
 Details are in the [AI-use record](ai-use.qmd).
 
@@ -260,11 +256,11 @@ Details are in the [AI-use record](ai-use.qmd).
 
 **Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
 
-As shown by our model selection, the two best variables (according to the methods above) to predict a Portuguese student's final grade in math are the student's mother's education level and past class failures. These variables account for around 14% of the variation in final math grade (see Appendix). Both mother's education and failures appeared to be statistically significant (see Appendix) but whether they are practically important for predicting final math grade is up to personal interpretation. 
+As shown by our model selection, the two best variables (according to the methods above) to predict a Portuguese student's final grade in math are the student's mother's education level and past class failures. These variables account for around 14% of the variation in final math grade (see Appendix). Both mother's education and failures appeared to be statistically significant (see Appendix) but whether they are practically important for predicting final math grade is up to personal interpretation.
 
 One of the most clear limitations of this study and analysis was the way the data was collected. The information given was insufficient to ascertain if the student's grades were sufficiently independent of one another, and we have no indication that the data was collected randomly. Additionally, many of the factors were scored on a Likert scale, making our results less clear and interpretable.
 
-As far as next steps, further inquiry into the method of data collection is necessary. In addition, fitting a logistic regression model predicting whether students passed the class could also be an innovative direction. Furthermore, if given the funds, we could collect new data that applied to a broader population and ask the same question: what factors affect a student's final grade? 
+As far as next steps, further inquiry into the method of data collection is necessary. In addition, fitting a logistic regression model predicting whether students passed the class could also be an innovative direction. Furthermore, if given the funds, we could collect new data that applied to a broader population and ask the same question: what factors affect a student's final grade?
 
 ## Appendix
 
@@ -305,13 +301,13 @@ bptest(final_mod)
 
 ```
 
-The linearity assumption looks fairly well met. The added-variable plots don't look concerning and the center of the residuals vs. fitted values plot looks suitable. 
+The linearity assumption looks fairly well met. The added-variable plots don't look concerning and the center of the residuals vs. fitted values plot looks suitable.
 
 The independence assumption is more worrisome. Since we don't know all the specifics about how this data was collected, we can't say if it was a random sample, but we do know that all of the students sampled are from two different schools. It would make sense if one student's grade is not independent of another student's grade-- the student's grades could be related, or even affect each other. This could be a cause for concern to look into further.
 
-The histogram of the residuals and the Q-Q plot show that the residuals are pretty left-skewed. We will look into a log transformation to deal with this. 
+The histogram of the residuals and the Q-Q plot show that the residuals are pretty left-skewed. We will look into a log transformation to deal with this.
 
-Finally, the fitted vs. residuals plot makes the residuals look like they are depended on the fitted values-- the higher the fitted value, the more variation in the residuals. However, the Breusch-Pagan test shows that the residuals appear to be fairly equal, so we are not too concerned. 
+Finally, the fitted vs. residuals plot makes the residuals look like they are depended on the fitted values-- the higher the fitted value, the more variation in the residuals. However, the Breusch-Pagan test shows that the residuals appear to be fairly equal, so we are not too concerned.
 
 ```{r}
 # attempting a log transformation
@@ -352,16 +348,15 @@ bptest(log_mod)
 
 ```
 
-As shown in the above code, the log transformation did essentially nothing helpful. We will proceed with our original model. 
+As shown in the above code, the log transformation did essentially nothing helpful. We will proceed with our original model.
 
 ```{r}
 summary(final_mod)
 ```
 
-As shown in the summary of our model, we have an $R^2$ of 0.148 (and an adjusted $R^2$ of 0.144), which means that mother's education and past class failures account for about 14% of the variation in a similar Portuguese student's final grade in math. 
+As shown in the summary of our model, we have an $R^2$ of 0.148 (and an adjusted $R^2$ of 0.144), which means that mother's education and past class failures account for about 14% of the variation in a similar Portuguese student's final grade in math.
 
-We can also see that past class failures appears to have a statistically significant association with final math grade. Holding mother's education constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.017 (out of 20) point decrease in their final math grade, on average. 
-
+We can also see that past class failures appears to have a statistically significant association with final math grade. Holding mother's education constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.017 (out of 20) point decrease in their final math grade, on average.
 
 ## Data and code
 
