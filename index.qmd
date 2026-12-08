@@ -260,6 +260,109 @@ Details are in the [AI-use record](ai-use.qmd).
 
 **Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
 
+As shown by our model selection, the two best variables (according to the methods above) to predict a Portuguese student's final grade in math are the student's mother's education level and past class failures. These variables account for around 14% of the variation in final math grade (see Appendix). Both mother's education and failures appeared to be statistically significant (see Appendix) but whether they are practically important for predicting final math grade is up to personal interpretation. 
+
+One of the most clear limitations of this study and analysis was the way the data was collected. The information given was insufficient to ascertain if the student's grades were sufficiently independent of one another, and we have no indication that the data was collected randomly. Additionally, many of the factors were scored on a Likert scale, making our results less clear and interpretable.
+
+As far as next steps, further inquiry into the method of data collection is necessary. In addition, fitting a logistic regression model predicting whether students passed the class could also be an innovative direction. Furthermore, if given the funds, we could collect new data that applied to a broader population and ask the same question: what factors affect a student's final grade? 
+
+## Appendix
+
+```{r}
+# LINE assumptions
+
+# L:
+# residuals vs fitted plot
+data_set |> 
+    mutate(fitted = fitted(final_mod), residual = resid(final_mod)) |> 
+    ggplot(aes(x = fitted, y = residual)) + 
+    geom_point(alpha = 0.5) + 
+    geom_hline(yintercept = 0, color = "#2f5f8f") 
+# added-variable plot
+car::avPlots(final_mod)
+
+# I: Potentially not met, because one student's scores in a class could definitely affect another student's scores
+
+# N: 
+# histogram
+par(mfrow = c(1, 2)) 
+hist(resid(final_mod), main = "Histogram of residuals", xlab = "Residual")
+# q-q plot
+qqnorm(resid(final_mod)); qqline(resid(final_mod), col = "#2f5f8f")
+# shapiro-wilk test 
+shapiro.test(resid(final_mod))
+
+# E: 
+# residuals vs fitted 
+data_set |> 
+    mutate(fitted = fitted(final_mod), residual = resid(final_mod)) |> 
+    ggplot(aes(x = fitted, y = residual)) + 
+    geom_point(alpha = 0.5) + 
+    geom_hline(yintercept = 0, color = "#2f5f8f") 
+# breusch-pagan
+library(lmtest)
+bptest(final_mod)
+
+```
+
+The linearity assumption looks fairly well met. The added-variable plots don't look concerning and the center of the residuals vs. fitted values plot looks suitable. 
+
+The independence assumption is more worrisome. Since we don't know all the specifics about how this data was collected, we can't say if it was a random sample, but we do know that all of the students sampled are from two different schools. It would make sense if one student's grade is not independent of another student's grade-- the student's grades could be related, or even affect each other. This could be a cause for concern to look into further.
+
+The histogram of the residuals and the Q-Q plot show that the residuals are pretty left-skewed. We will look into a log transformation to deal with this. 
+
+Finally, the fitted vs. residuals plot makes the residuals look like they are depended on the fitted values-- the higher the fitted value, the more variation in the residuals. However, the Breusch-Pagan test shows that the residuals appear to be fairly equal, so we are not too concerned. 
+
+```{r}
+# attempting a log transformation
+log_mod <- lm(log1p(G3) ~ log1p(Medu) + log1p(failures), data = data_set) # must do log1p because there are 0s in G3, Medu, and failures
+
+
+# LINE assumptions with the log transformation
+
+# L:
+# residuals vs fitted plot
+data_set |> 
+    mutate(fitted = fitted(log_mod), residual = resid(log_mod)) |> 
+    ggplot(aes(x = fitted, y = residual)) + 
+    geom_point(alpha = 0.5) + 
+    geom_hline(yintercept = 0, color = "#2f5f8f") 
+# added-variable plot
+car::avPlots(log_mod)
+
+# N: 
+# histogram
+par(mfrow = c(1, 2)) 
+hist(resid(log_mod), main = "Histogram of residuals", xlab = "Residual")
+# q-q plot
+qqnorm(resid(log_mod)); qqline(resid(log_mod), col = "#2f5f8f")
+# shapiro-wilk test 
+shapiro.test(resid(log_mod))
+
+# E: 
+# residuals vs fitted 
+data_set |> 
+    mutate(fitted = fitted(log_mod), residual = resid(log_mod)) |> 
+    ggplot(aes(x = fitted, y = residual)) + 
+    geom_point(alpha = 0.5) + 
+    geom_hline(yintercept = 0, color = "#2f5f8f") 
+# breusch-pagan
+library(lmtest)
+bptest(log_mod)
+
+```
+
+As shown in the above code, the log transformation did essentially nothing helpful. We will proceed with our original model. 
+
+```{r}
+summary(final_mod)
+```
+
+As shown in the summary of our model, we have an $R^2$ of 0.148 (and an adjusted $R^2$ of 0.144), which means that mother's education and past class failures account for about 14% of the variation in a similar Portuguese student's final grade in math. 
+
+We can also see that past class failures appears to have a statistically significant association with final math grade. Holding mother's education constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.017 (out of 20) point decrease in their final math grade, on average. 
+
+
 ## Data and code
 
 - **Data:** [Student Performance - UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/320/student+performance). This dataset is licensed under a [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/legalcode) (CC BY 4.0) license. This allows for the sharing and adaptation of the datasets for any purpose, provided that the appropriate credit is given.
