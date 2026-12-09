@@ -243,12 +243,9 @@ mod_influence |> slice_max(cooks_d, n = 3) |> select(row, cooks_d)
 
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
-```{r}
-# Implement the verified extension or show its most useful result.
-
-```
-
 We used AI to make an application that allow the user to pick which variables are included in the model and show the RMSE of the specific model and a plot of the fitted model line through the datapoints. The app have options to turn on or off the different predictors in the model and see how that affects the model fit on the response variable (the student's final grade). It's basis is the starting model which only includes the numeric variables.
+
+URL to the app: <https://aprill235.shinyapps.io/stat330-grade-explorer/>
 
 Details are in the [AI-use record](ai-use.qmd).
 
