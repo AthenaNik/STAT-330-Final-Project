@@ -64,7 +64,6 @@ This correlation plot shows few of our numerical predictors in the initial model
 
 To determine which predictors best predict a Portuguese student's final grade in math we used three different model selection tools: LASSO, best subsets, and cross validation. 
 
-First, we started with LASSO. 
 ```{r}
 #| output: false
 # We need to remove some predictor variables
