@@ -8,7 +8,7 @@ This page is a work log, not a second report. Short bullets are welcome. It is s
 
 ## Starting point
 
-**AI system and date:** Codex 12/7/2026
+**AI system and date:** Codex 12/7/2026, ChatGPT 12/10/2026
 
 **Before using AI for the required extension, briefly state your question, course-based core model, baseline result, and the specific limitation or opportunity you wanted to address.**
 
@@ -51,7 +51,7 @@ The app helps users analyze how each predictor contributes to the model. The app
 
 ## Independent verification
 
-1.  **Check and result:** To verify the line of best fit, we will select 3 different models, manually find the coefficients, and graph the fitted model line with an online graphing calculator. Then, we will compare this graphed line to the line that our application produced.
+1.  **Check and result:** To verify the line of best fit, we will select 3 different models, manually find the coefficients, and graph the fitted model line with R using ggplot. Then, we will compare this graphed line to the line that our application produced. The plots for the models look the same as what we have when we select the same combination of predictors from the app.
 
     ```{r}
     library(tidyverse)
@@ -91,51 +91,42 @@ The app helps users analyze how each predictor contributes to the model. The app
       arrange(predicted) |>
       mutate(student_order = row_number())
 
-    # check_best_subsets2 <- data_set |>
-    #   mutate(
-    #     predicted = b4[1] + b4[2] * sex + b4[3] * Medu + b4[4] * failures
-    #   ) |>
-    #   arrange(predicted) |>
-    #   mutate(student_order = row_number())
-
     # 4. Reproduce the plot
     ggplot(check_starting_mod, aes(x = student_order)) +
       geom_point(aes(y = G3), alpha = 0.4) +
       geom_line(aes(y = predicted), color = "blue") +
-      labs(x = "Student order", y = "Final grade", title = "Visualization of The Starting Model")
+      labs(x = "Student order", y = "Final grade", title = "Visualization of The Starting Model", subtitle = "Starting Model = G3 ~ Medu + Fedu + studytime + failures + famrel + freetime + goout + Walc + health + absences")
     ggplot(check_lasso, aes(x = student_order)) +
       geom_point(aes(y = G3), alpha = 0.4) +
       geom_line(aes(y = predicted), color = "blue") +
-      labs(x = "Student order", y = "Final grade")
+      labs(x = "Student order", y = "Final grade", title = "Visualization of The Lasso Model", subtitle = "Lasso_1se Model = G3 ~ failures")
     ggplot(check_best_subsets1, aes(x = student_order)) +
       geom_point(aes(y = G3), alpha = 0.4) +
       geom_line(aes(y = predicted), color = "blue") +
-      labs(x = "Student order", y = "Final grade")
-    # ggplot(check_best_subsets2, aes(x = student_order)) +
-    #   geom_point(aes(y = G3), alpha = 0.4) +
-    #   geom_line(aes(y = predicted), color = "blue") +
-    #   labs(x = "Student order", y = "Final grade")
+      labs(x = "Student order", y = "Final grade", title = "Visualization of The Best subset Model", subtitle = "Best_Subset_1 Model = G3 ~ Medu + failures")
     ```
 
 2.  **Check and result:** To verify the RMSEs, we selected 4 different models(best_sub1, best_sub2, starting, and lasso_1se) and compared the RMSE we got running R to the RMSEs that our application produced. The RMSE reported from the app matches the calculated RMSE from the case study closely enough.
 
-    | model | reported mse from the case study | calculated RMSE from the MSE | RMSE from the app |
-    |------------------|--------------------|------------------|------------------|
+    | model | reported MSE from the case study | calculated RMSE from the MSE | RMSE from the app |
+    |------------------|-------------------|------------------|------------|
     | best_sub2 | 18.0 | 4.24 | 4.25 |
     | best_sub1 | 18.2 | 4.26 | 4.26 |
     | starting | 18.3 | 4.27 | 4.28 |
     | lasso_1se | 18.4 | 4.28 | 4.29 |
 
-Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
+Through these verification, we found that the app generates valid fitted models and reasonably close RMSE with minor rounding errors from the manually graphed and calculated values. These results provides us confidence of our app and that it is useful during the model selection process and visualizing the final model.
 
 ## Remaining limitation
 
 **State one important uncertainty, failure mode, or limitation that remains.**
 
-The app helps visualize different models and shows how the model changes after adding each predictor.
+The app helps visualize different models and shows how the model changes after adding each predictor. However, it does not show the fitted values or involve interaction effects of the predictors.
 
 ## Other AI use, if any
 
 **Briefly disclose earlier debugging, proofreading, or other AI assistance. Write “None” if there was no other use.**
 
-None
+AI assistance in writing code for the first AI verification in ai-use.
+
+- We made sure that the code is within the scope of the class and that we fully understand the code.

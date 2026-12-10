@@ -1,0 +1,11 @@
+name: stat330-grade-explorer
+title:
+username: aprill235
+account: aprill235
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18604251
+appGuid:
+bundleId: 12930946
+url: https://aprill235.shinyapps.io/stat330-grade-explorer/
+version: 1
