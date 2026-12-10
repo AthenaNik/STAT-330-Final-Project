@@ -2750,6 +2750,7 @@ window.Quarto = {
   <li><a href="#a-new-direction-with-ai" id="toc-a-new-direction-with-ai" class="nav-link" data-scroll-target="#a-new-direction-with-ai">A new direction with AI</a></li>
   <li><a href="#appendix" id="toc-appendix" class="nav-link" data-scroll-target="#appendix">Appendix</a>
   <ul class="collapse">
+  <li><a href="#checking-line-assumptions" id="toc-checking-line-assumptions" class="nav-link" data-scroll-target="#checking-line-assumptions">Checking LINE Assumptions</a></li>
   <li><a href="#attempting-a-log-transformation" id="toc-attempting-a-log-transformation" class="nav-link" data-scroll-target="#attempting-a-log-transformation">Attempting a log transformation</a></li>
   </ul></li>
   <li><a href="#data-and-code" id="toc-data-and-code" class="nav-link" data-scroll-target="#data-and-code">Data and code</a></li>
@@ -2796,7 +2797,7 @@ window.Quarto = {
 </header>
 
 
-<p><strong>Narrative word count:</strong> Replace with a number from 750 to 1,000.</p>
+<p><strong>Narrative word count:</strong> 995</p>
 <section id="the-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-question">The question</h2>
 <p>Student’s grades often act as a filter for further opportunity, whether it be further schooling, scholarships, or job opportunities. By understanding what best predicts academic success teachers, parents, and students can best set themselves up for success both during their education and afterward. Using data collected from two different Portuguese schools, we intend to find out which predictors in the dataset are the best at predicting final grades in secondary education in Portuguese schools. We would also like to investigate specific relationships, such as that between student’s relationships (familial and friends) and their final grade in math. The intended audience is both educators and students in secondary Portuguese education.</p>
@@ -3093,7 +3094,7 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(final_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Our final model, which uses mother’s educaiton, class failures, and sex, has an <span class="math inline">\(R^2\)</span> of 0.1599 (and an adjusted <span class="math inline">\(R^2\)</span> of 0.1535), which means that mother’s education, sex, and past class failures account for about 16% of the variation in a similar Portuguese student’s final grade in math. Past class failures appears to have a statistically significant association with final math grade. Holding mother’s education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.</p>
+<p>Our final model, which uses mother’s education, class failures, and sex, has an <span class="math inline">\(R^2\)</span> of 0.1599 (and an adjusted <span class="math inline">\(R^2\)</span> of 0.1535), which means that mother’s education, sex, and past class failures account for about 16% of the variation in a similar Portuguese student’s final grade in math. Past class failures appears to have a statistically significant association with final math grade. Holding mother’s education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.</p>
 <p>These three predictors are statistically significant, but whether they are practically important for predicting final math grade is up to professional interpretation.</p>
 <p>One of the most clear limitations of this study and analysis was the way the data was collected. The information given was insufficient to ascertain if the student’s grades were sufficiently independent of one another, and we have no indication that the data was collected randomly. Additionally, many of the factors were scored on a Likert scale, making our results less clear and interpretable.</p>
 <p>As far as next steps, further inquiry into the method of data collection is necessary. Fitting a logistic regression model predicting whether students pass a class could also be an innovative direction. If given the funds, we could collect new data from a broader population and ask the same question.</p>
@@ -3107,7 +3108,8 @@ window.Quarto = {
 </section>
 <section id="appendix" class="level2">
 <h2 class="anchored" data-anchor-id="appendix">Appendix</h2>
-<p>e ### Checking LINE Assumptions</p>
+<section id="checking-line-assumptions" class="level3">
+<h3 class="anchored" data-anchor-id="checking-line-assumptions">Checking LINE Assumptions</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -3205,6 +3207,7 @@ BP = 3.4608, df = 3, p-value = 0.3259</code></pre>
 <p>The independence assumption is more worrisome. Since we don’t know all the specifics about how this data was collected, we can’t say if it was a random sample, but we do know that all of the students sampled are from two different schools. It would make sense if one student’s grade is not independent of another student’s grade– the student’s grades could be related, or even affect each other. This could be a cause for concern to look into further.</p>
 <p>The histogram of the residuals and the Q-Q plot show that the residuals are pretty left-skewed. We will look into a log transformation to deal with this.</p>
 <p>Finally, the fitted vs. residuals plot makes the residuals look like they are depended on the fitted values– the higher the fitted value, the more variation in the residuals. However, the Breusch-Pagan test shows that the residuals appear to be fairly equal, so we are not too concerned.</p>
+</section>
 <section id="attempting-a-log-transformation" class="level3">
 <h3 class="anchored" data-anchor-id="attempting-a-log-transformation">Attempting a log transformation</h3>
 <div class="cell">

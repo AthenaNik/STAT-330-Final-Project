@@ -6,7 +6,7 @@ date: last-modified
 description: "A student project website, built with GitHub pages, which examines the link between different predictors variables and student's final grades in two Portuguese schools."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000.
+**Narrative word count:** 995
 
 
 ## The question
@@ -271,7 +271,7 @@ $\epsilon_i\overset{\text{iid}}{\sim}N(0,\sigma^2)$
 summary(final_mod)
 ```
 
-Our final model, which uses mother's educaiton, class failures, and sex, has an $R^2$ of 0.1599 (and an adjusted $R^2$ of 0.1535), which means that mother's education, sex, and past class failures account for about 16% of the variation in a similar Portuguese student's final grade in math. Past class failures appears to have a statistically significant association with final math grade. Holding mother's education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.
+Our final model, which uses mother's education, class failures, and sex, has an $R^2$ of 0.1599 (and an adjusted $R^2$ of 0.1535), which means that mother's education, sex, and past class failures account for about 16% of the variation in a similar Portuguese student's final grade in math. Past class failures appears to have a statistically significant association with final math grade. Holding mother's education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.
 
 These three predictors are statistically significant, but whether they are practically important for predicting final math grade is up to professional interpretation.
 
@@ -289,7 +289,7 @@ URL to the app: <https://aprill235.shinyapps.io/stat330-grade-explorer/>
 Details are in the [AI-use record](ai-use.qmd).
 
 ## Appendix
-e
+
 ### Checking LINE Assumptions
 ```{r}
 # LINE assumptions
