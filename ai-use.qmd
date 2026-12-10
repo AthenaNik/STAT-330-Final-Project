@@ -26,8 +26,8 @@ This page is a work log, not a second report. Short bullets are welcome. It is s
   - Walc: weekend alcohol consumption
   - Health: current health status
   - Absences: number of school absences
-- Baseline result: The top three significant numeric coefficients are for number of previous class failures (estimate of -1.93465), how much the student goes out (estimate of -0.64394), and mother’s education (estimate of 0.63455). Our baseline model has an R\^2 of 0.174 and an adjusted R\^2 0.1525, which shows that our model is not great at predicting.
-- Limitation or opportunity: Because our main question asked which predictors were best at predicting a student’s final math grade, we wanted to have an interactive, visual representation of model selection. Additionally, due to the low predictive power of our original model, we wanted our user to be able to “choose their own model,” and see how their included predictors affected RMSE and other metrics. This limitation of our baseline model led us to discover the opportunity for this interactive AI application.
+- Baseline result: The top three significant numeric coefficients are for number of previous class failures (estimate of -1.93465), how much the student goes out (estimate of -0.64394), and mother’s education (estimate of 0.63455). Our baseline model has an R\^2 of 0.174 and an adjusted R\^2 of 0.1525, which shows that our model explains only 17% of the variability in students' final grades.
+- Limitation or opportunity: Because our main question asked which predictors were best at predicting a student’s final math grade, we wanted to have an interactive, visual representation of model selection. Additionally, due to the low predictive power of our original model, we wanted our user to be able to “choose their own model” and see how their included predictors affected RMSE and other metrics. This limitation of our baseline model led us to discover the opportunity for this interactive AI application.
 
 ## Substantive prompts
 
@@ -43,14 +43,88 @@ Paste the exact prompts that shaped the extension. Include the customized extens
 - **Changed:** What did you adapt to fit your data or goals?
   - We made adjustments to the predictors that we could add or remove to reflect the model from the report.
 - **Rejected or corrected:** What advice was unsuitable, unnecessary, or wrong?
-- 
+  - We used the AI extension for a vibe-coded app, so other than the changes made, we fully used the AI-generated app.
 
 **Connection to the final case study:** Identify where the extension's method and result appear on the final page and how they strengthen the course-based analysis.
 
+The app helps users analyze how each predictor contributes to the model. The app enables users to select different combinations of the predictors and check the reported RMSE of the model. This app enhances our course-based analysis through visualization, which makes it easier for users to understand the effect of each predictor and compare different model specifications. It makes the model selection process more effective, enabling users to visualize each model.
+
 ## Independent verification
 
-1.  **Check and result:** To verify the line of best fit, we will select 5 different models, manually find the coefficients and graph the fitted model line with an online graphing calculator. Then, we will compare this graphed line to the line that our application produced.
-2.  **Check and result:** To verify the RMSEs, we will select 5 different models and manually calculate the RMSEs, then compare them to the RMSEs that our application produced.
+1.  **Check and result:** To verify the line of best fit, we will select 3 different models, manually find the coefficients, and graph the fitted model line with an online graphing calculator. Then, we will compare this graphed line to the line that our application produced.
+
+    ```{r}
+    library(tidyverse)
+    data_set <- read_csv2("data/student-mat.csv") |>
+      select(-G1, -G2, -Dalc, -Mjob)
+    # 1. Fit the model independently
+    starting_mod <- lm(G3 ~ Medu + Fedu + studytime + failures + famrel + freetime + goout + Walc + health + absences, data = data_set)
+    lasso_mod_1se <- lm(G3 ~ failures, data = data_set)
+    best_subsets1 <- lm(G3 ~ Medu + failures, data = data_set)
+    best_subsets2 <- lm(G3 ~ sex + Medu + failures, data = data_set)
+
+    # 2. Extract coefficients
+    b1 <- coef(starting_mod)
+    b2 <- coef(lasso_mod_1se)
+    b3 <- coef(best_subsets1)
+    b4 <- coef(best_subsets2)
+
+    # 3. Manually calculate fitted grades
+    check_starting_mod <- data_set |>
+      mutate(
+        predicted = b1[1] + b1[2]*Medu + b1[3]*Fedu + b1[4]*studytime + b1[5]*failures + b1[6]*famrel + b1[7]*freetime + b1[8]*goout + b1[9]*Walc + b1[10]*health + b1[11]*absences
+      ) |>
+      arrange(predicted) |>
+      mutate(student_order = row_number())
+
+    check_lasso <- data_set |>
+      mutate(
+        predicted = b2[1] + b2[2]*failures
+      ) |>
+      arrange(predicted) |>
+      mutate(student_order = row_number())
+
+    check_best_subsets1 <- data_set |>
+      mutate(
+        predicted = b3[1] + b3[2] * Medu + b3[3] * failures
+      ) |>
+      arrange(predicted) |>
+      mutate(student_order = row_number())
+
+    # check_best_subsets2 <- data_set |>
+    #   mutate(
+    #     predicted = b4[1] + b4[2] * sex + b4[3] * Medu + b4[4] * failures
+    #   ) |>
+    #   arrange(predicted) |>
+    #   mutate(student_order = row_number())
+
+    # 4. Reproduce the plot
+    ggplot(check_starting_mod, aes(x = student_order)) +
+      geom_point(aes(y = G3), alpha = 0.4) +
+      geom_line(aes(y = predicted), color = "blue") +
+      labs(x = "Student order", y = "Final grade", title = "Visualization of The Starting Model")
+    ggplot(check_lasso, aes(x = student_order)) +
+      geom_point(aes(y = G3), alpha = 0.4) +
+      geom_line(aes(y = predicted), color = "blue") +
+      labs(x = "Student order", y = "Final grade")
+    ggplot(check_best_subsets1, aes(x = student_order)) +
+      geom_point(aes(y = G3), alpha = 0.4) +
+      geom_line(aes(y = predicted), color = "blue") +
+      labs(x = "Student order", y = "Final grade")
+    # ggplot(check_best_subsets2, aes(x = student_order)) +
+    #   geom_point(aes(y = G3), alpha = 0.4) +
+    #   geom_line(aes(y = predicted), color = "blue") +
+    #   labs(x = "Student order", y = "Final grade")
+    ```
+
+2.  **Check and result:** To verify the RMSEs, we selected 4 different models(best_sub1, best_sub2, starting, and lasso_1se) and compared the RMSE we got running R to the RMSEs that our application produced. The RMSE reported from the app matches the calculated RMSE from the case study closely enough.
+
+    | model | reported mse from the case study | calculated RMSE from the MSE | RMSE from the app |
+    |------------------|--------------------|------------------|------------------|
+    | best_sub2 | 18.0 | 4.24 | 4.25 |
+    | best_sub1 | 18.2 | 4.26 | 4.26 |
+    | starting | 18.3 | 4.27 | 4.28 |
+    | lasso_1se | 18.4 | 4.28 | 4.29 |
 
 Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
 
@@ -58,8 +132,10 @@ Link or cite verification sources where appropriate. A second AI response does n
 
 **State one important uncertainty, failure mode, or limitation that remains.**
 
-The
+The app helps visualize different models and shows how the model changes after adding each predictor.
 
 ## Other AI use, if any
 
 **Briefly disclose earlier debugging, proofreading, or other AI assistance. Write “None” if there was no other use.**
+
+None

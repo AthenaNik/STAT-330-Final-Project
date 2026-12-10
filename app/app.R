@@ -12,6 +12,7 @@ library(rsample)
 predictor_labels <- c(
   Medu = "Mother's education",
   Fedu = "Father's education",
+  sex = "sex",
   studytime = "Weekly study time",
   failures = "Past class failures",
   famrel = "Quality of family relationships",
