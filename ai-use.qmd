@@ -126,3 +126,4 @@ The app helps visualize different models and shows how the model changes after a
 ## Other AI use, if any
 
 - AI assistance in making plots for the first AI verification in ai-use.
+- ChatGPT was used to clone a Github repository and to resolve some merging conflicts. 
