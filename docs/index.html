@@ -2797,7 +2797,7 @@ window.Quarto = {
 </header>
 
 
-<p><strong>Narrative word count:</strong> 995</p>
+<p><strong>Narrative word count:</strong> 996</p>
 <section id="the-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-question">The question</h2>
 <p>Student’s grades often act as a filter for further opportunity, whether it be further schooling, scholarships, or job opportunities. By understanding what best predicts academic success teachers, parents, and students can best set themselves up for success both during their education and afterward. Using data collected from two different Portuguese schools, we intend to find out which predictors in the dataset are the best at predicting final grades in secondary education in Portuguese schools. We would also like to investigate specific relationships, such as that between student’s relationships (familial and friends) and their final grade in math. The intended audience is both educators and students in secondary Portuguese education.</p>
@@ -2925,7 +2925,7 @@ window.Quarto = {
 <span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>lasso_mod_min <span class="ot">&lt;-</span> <span class="fu">lm</span>(G3 <span class="sc">~</span> ., <span class="at">data =</span> data_set2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>LASSO picked the model by shrinking the coefficients, increasing the bias and decreasing the variance. With a higher lamba penalty, it eliminated all predictors except failures.</p>
+<p>LASSO picked the model by shrinking the coefficients, increasing the bias and decreasing the variance. With a higher lambda penalty, it eliminated all predictors except failures.</p>
 <p>We used best subsets (with a subset of 15 of the dataset’s original predictors) to produce the top two model choices based on the lowest BIC. It selected two models which contained mother’s education and failures, and the second also included student sex.</p>
 <div class="cell">
 <details class="code-fold">
@@ -3058,7 +3058,7 @@ window.Quarto = {
 </section>
 <section id="are-there-any-unduly-influential-observations" class="level3">
 <h3 class="anchored" data-anchor-id="are-there-any-unduly-influential-observations">Are there any unduly influential observations?</h3>
-<p>We checked the VIFs for our final model to identify influencial observations.</p>
+<p>We checked the VIFs for our final model to analyze multicollinearity.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -3082,7 +3082,7 @@ window.Quarto = {
 <span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>mod_influence <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(cooks_d, <span class="at">n =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">select</span>(row, cooks_d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>No VIFs are above 10 (the general cutoff), and the leverages and Cook’s distances were also all relatively low. The highest standard residual is -2.93, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations in this dataset.</p>
+<p>No VIFs are above 10 (the general cutoff), and the leverages and Cook’s distances were also all relatively low. The highest standard residual is -2.93, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations or multicollinearity in this dataset.</p>
 </section>
 <section id="our-final-model-and-what-it-means" class="level3">
 <h3 class="anchored" data-anchor-id="our-final-model-and-what-it-means">Our final model and what it means</h3>

@@ -6,7 +6,7 @@ date: last-modified
 description: "A student project website, built with GitHub pages, which examines the link between different predictors variables and student's final grades in two Portuguese schools."
 ---
 
-**Narrative word count:** 995
+**Narrative word count:** 996
 
 
 ## The question
@@ -118,7 +118,7 @@ data_set2 <- data_set |>
 lasso_mod_min <- lm(G3 ~ ., data = data_set2)
 ```
 
-LASSO picked the model by shrinking the coefficients, increasing the bias and decreasing the variance. With a higher lamba penalty, it eliminated all predictors except failures. 
+LASSO picked the model by shrinking the coefficients, increasing the bias and decreasing the variance. With a higher lambda penalty, it eliminated all predictors except failures. 
 
 We used best subsets (with a subset of 15 of the dataset's original predictors) to produce the top two model choices based on the lowest BIC. It selected two models which contained mother's education and failures, and the second also included student sex. 
 ```{r}
@@ -234,7 +234,7 @@ We conclude that best subsets model 2 performed slightly better and chose it as 
 
 ### Are there any unduly influential observations? 
 
-We checked the VIFs for our final model to identify influencial observations. 
+We checked the VIFs for our final model to analyze multicollinearity. 
 ```{r}
 #| output: false
 # FINAL MODEL
@@ -257,7 +257,7 @@ mod_influence |> slice_max(abs(std_resid), n = 3) |> select(row, std_resid)
 mod_influence |> slice_max(cooks_d, n = 3) |> select(row, cooks_d)
 ```
 
-No VIFs are above 10 (the general cutoff), and the leverages and Cook's distances were also all relatively low. The highest standard residual is -2.93, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations in this dataset. 
+No VIFs are above 10 (the general cutoff), and the leverages and Cook's distances were also all relatively low. The highest standard residual is -2.93, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations or multicollinearity in this dataset. 
 
 
 ### Our final model and what it means
