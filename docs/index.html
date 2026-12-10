@@ -2745,10 +2745,9 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#which-predictors-are-best" id="toc-which-predictors-are-best" class="nav-link" data-scroll-target="#which-predictors-are-best">Which predictors are best?</a></li>
   <li><a href="#are-there-any-unduly-influential-observations" id="toc-are-there-any-unduly-influential-observations" class="nav-link" data-scroll-target="#are-there-any-unduly-influential-observations">Are there any unduly influential observations?</a></li>
-  <li><a href="#our-final-model" id="toc-our-final-model" class="nav-link" data-scroll-target="#our-final-model">Our final model</a></li>
+  <li><a href="#our-final-model-and-what-it-means" id="toc-our-final-model-and-what-it-means" class="nav-link" data-scroll-target="#our-final-model-and-what-it-means">Our final model and what it means</a></li>
   </ul></li>
   <li><a href="#a-new-direction-with-ai" id="toc-a-new-direction-with-ai" class="nav-link" data-scroll-target="#a-new-direction-with-ai">A new direction with AI</a></li>
-  <li><a href="#what-this-means" id="toc-what-this-means" class="nav-link" data-scroll-target="#what-this-means">What this means</a></li>
   <li><a href="#appendix" id="toc-appendix" class="nav-link" data-scroll-target="#appendix">Appendix</a>
   <ul class="collapse">
   <li><a href="#checking-line-assumptions" id="toc-checking-line-assumptions" class="nav-link" data-scroll-target="#checking-line-assumptions">Checking LINE Assumptions</a></li>
@@ -2802,7 +2801,7 @@ window.Quarto = {
 <section id="the-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-question">The question</h2>
 <p>Student’s grades often act as a filter for further opportunity, whether it be further schooling, scholarships, or job opportunities. By understanding what best predicts academic success teachers, parents, and students can best set themselves up for success both during their education and afterward. Using data collected from two different Portuguese schools, we intend to find out which predictors in the dataset are the best at predicting final grades in secondary education in Portuguese schools. We would also like to investigate specific relationships, such as that between student’s relationships (familial and friends) and their final grade in math. The intended audience is both educators and students in secondary Portuguese education.</p>
-<p>We found our data on the UCI Machine Learning Library. There are 395 columns and 33 columns seen in the data set, representing 395 individual students from two Portuguese high schools. There are 33 features recorded for each student, recording grades, demographic, school, and social information. This data was collected using school reports and questionnaires. For this project, we will be using final grade in mathematics as the response, which is a numeric variable from 0 to 20. There are many candidate predictors as detailed below. We are specifically interested in the number of absences, age, quality of family relationships and time spent going out with friends. Because this data numerically describes the quality of student’s relationships, it should be able to help answer our question of how those relationships relate to their final grade in math. The data is limited because all of the numeric variables are integers, and many of them are actually categorical.</p>
+<p>We found our data on the UCI Machine Learning Library. There are 395 columns and 33 columns seen in the data set, representing 395 individual students from two Portuguese high schools. There are 33 features recorded for each student, recording grades, demographic, school, and social information. This data was collected using school reports and questionnaires. For this project, we will be using final grade in mathematics as the response, which is a numeric variable from 0 to 20. We are specifically interested in the number of absences, age, quality of family relationships and time spent going out with friends. Because this data numerically describes the quality of student’s relationships, it should be able to help answer our question of how those relationships relate to their final grade in math. The data is limited because all of the numeric variables are integers, and many of them are actually categorical.</p>
 </section>
 <section id="what-the-baseline-shows" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-baseline-shows">What the baseline shows</h2>
@@ -2836,9 +2835,9 @@ window.Quarto = {
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(starting_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Our initial model only uses the numeric variables within the dataset. We found that it did not do a good job of predicting final grades in math for Portuguese students. In fact, the predictors only accounted for about 15% of the response. The p-value was significant at 2.266e-11, which suggests that some of the predictors should be kept.</p>
-<p>One significant coefficient is how much time the student spends going out a week- which was measured in the survey on a scale of 1 to 5. According to this model, holding all other included predictors constant, if the amount of time spent going out with friends increases by 1 objective unit (on the survey scale), we estimate that the student’s final grade would decrease by 0.652 points (on a scale from 1 to 20) on average.</p>
-<p>One very obvious limitation is that the numerical data is measured on a scale of 1 to 5, especially here in the case of time spent going out with friends. Because of the way this data was collected, this makes it harder for our regression model to get into the specifics and thereby our study is bound to be less specifically interpretable.</p>
+<p>Our initial model only uses the numeric variables within the dataset. It was not very successful, and the predictors only accounted for about 15% of the response, accounting for number of predictors. The p-value was significant at 2.266e-11, which suggests that some of the predictors should be kept.</p>
+<p>One significant coefficient is the time the student spends going out in a week - measured on a scale of 1 to 5. According to this model, holding all other included predictors constant, if the amount of time spent going out with friends increases by 1 objective unit (on the survey scale), we estimate that the student’s final grade would decrease by 0.652 points (on a scale from 1 to 20) on average.</p>
+<p>One limitation is that the numerical data is measured on a scale of 1 to 5, especially here in the case of time spent going out with friends. This will affect negatively affect our interpretability and assumptions.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -2854,13 +2853,13 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>This correlation plot shows that not very many of our numerical predictors in the initial model are correlated. The highest correlation is between mother’s and father’s education (Medu and Fedu), and failures and final grade (G3).</p>
+<p>This correlation plot shows few of our numerical predictors in the initial model are correlated. The highest correlation is between mother’s and father’s education (Medu and Fedu), and failures and final grade (G3).</p>
 </section>
 <section id="going-beyond-the-baseline" class="level2">
 <h2 class="anchored" data-anchor-id="going-beyond-the-baseline">Going beyond the baseline</h2>
 <section id="which-predictors-are-best" class="level3">
 <h3 class="anchored" data-anchor-id="which-predictors-are-best">Which predictors are best?</h3>
-<p>Our starting research question asks which predictors best predict a Portuguese student’s final grade in math. To do that, we used three different model selection tools: LASSO, best subsets, and cross validation, comparing the RMSE of our top models.</p>
+<p>To determine which predictors best predict a Portuguese student’s final grade in math we used three different model selection tools: LASSO, best subsets, and cross validation.</p>
 <p>First, we started with LASSO.</p>
 <div class="cell">
 <details class="code-fold">
@@ -2927,9 +2926,8 @@ window.Quarto = {
 <span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>lasso_mod_min <span class="ot">&lt;-</span> <span class="fu">lm</span>(G3 <span class="sc">~</span> ., <span class="at">data =</span> data_set2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>LASSO picked the model by choosing the predictors that resulted in a model with the lowest mean squared error. This increase the bias and decreased the variance.</p>
-<p>The model that LASSO chose (with the higher penalty) selected a model with only failures.</p>
-<p>Next, we used best subsets (with a subsection of 15 of the dataset’s original predictors, chosen by LASSO) to produce the top model choices. Best subsets chose the top two models based on the lowest BIC.</p>
+<p>LASSO picked the model by shrinking the coefficients, increasing the bias and decreasing the variance. With a higher lamba penalty, it eliminated all predictors except failures.</p>
+<p>We used best subsets (with a subset of 15 of the dataset’s original predictors) to produce the top two model choices based on the lowest BIC. It selected two models which contained mother’s education and failures, and the second also included student sex.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -2953,8 +2951,7 @@ window.Quarto = {
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>best_subsets_bic<span class="sc">$</span>BestModels</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Best subsets with BIC chose two similar models: both contained mother’s education and failures, and the second also included the sex of the student.</p>
-<p>Then, we compared the five models (one from LASSO, two from BIC, our starting model, and the full model with all the predictors) and used cross-validation to compare the held-out MSE between the models. These MSEs are graphed in the colored boxpots below.</p>
+<p>We compared five models (one from LASSO, two from BIC, our starting model, and the full model with all the predictors) and used cross-validation to compare their held-out MSE. These MSEs are graphed in the colored boxpots below.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -3020,8 +3017,8 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>All five of the models had similar results, but, as seen in the visual above, the second best subsets model had a slightly better mean MSE.</p>
-<p>We also tested the differences between best subsets model 1 and 2 on the same cross-validation fold to see if the differences in MSE were based on fold to fold variation.</p>
+<p>All five models had similar results, but, as seen in the visual above, the second best subsets model had a slightly better mean MSE.</p>
+<p>We tested the differences between best subsets model 1 and 2 on the same cross-validation fold to see if the differences in MSE were based on fold to fold variation.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -3058,11 +3055,11 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>We conclude that best subsets model 2 performed slightly better (with the predictors of sex, mother’s education, and failures) and chose it as our final model.</p>
+<p>We conclude that best subsets model 2 performed slightly better and chose it as our final model.</p>
 </section>
 <section id="are-there-any-unduly-influential-observations" class="level3">
 <h3 class="anchored" data-anchor-id="are-there-any-unduly-influential-observations">Are there any unduly influential observations?</h3>
-<p>We wanted to check the VIFs for our final model to check for unusually influencial observations.</p>
+<p>We checked the VIFs for our final model to identify influencial observations.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -3086,10 +3083,10 @@ window.Quarto = {
 <span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>mod_influence <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(cooks_d, <span class="at">n =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">select</span>(row, cooks_d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>There were no VIFs above 10 (the general cutoff), and the leverages and Cook’s distances were also all relatively low. The highest standard residual is -2.93, which is about 3 grade points out of 20, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations in this dataset.</p>
+<p>No VIFs are above 10 (the general cutoff), and the leverages and Cook’s distances were also all relatively low. The highest standard residual is -2.93, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations in this dataset.</p>
 </section>
-<section id="our-final-model" class="level3">
-<h3 class="anchored" data-anchor-id="our-final-model">Our final model</h3>
+<section id="our-final-model-and-what-it-means" class="level3">
+<h3 class="anchored" data-anchor-id="our-final-model-and-what-it-means">Our final model and what it means</h3>
 <p><span class="math inline">\(\text{Final Grade}_i = \beta_0 + \beta_1 I(sex_i = male) + \beta_2 (Medu_i) + \beta_3 (failures_i) + \epsilon_i\)</span></p>
 <p><span class="math inline">\(\epsilon_i\overset{\text{iid}}{\sim}N(0,\sigma^2)\)</span></p>
 <div class="cell">
@@ -3098,21 +3095,17 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(final_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Our final model has an <span class="math inline">\(R^2\)</span> of 0.1599 (and an adjusted <span class="math inline">\(R^2\)</span> of 0.1535), which means that mother’s education and past class failures account for about 16% of the variation in a similar Portuguese student’s final grade in math.</p>
-<p>Past class failures appears to have a statistically significant association with final math grade. Holding mother’s education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.</p>
+<p>Our final model, which uses mother’s educaiton, class failures, and sex, has an <span class="math inline">\(R^2\)</span> of 0.1599 (and an adjusted <span class="math inline">\(R^2\)</span> of 0.1535), which means that mother’s education, sex, and past class failures account for about 16% of the variation in a similar Portuguese student’s final grade in math. Past class failures appears to have a statistically significant association with final math grade. Holding mother’s education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.</p>
+<p>These three predictors are statistically significant, but whether they are practically important for predicting final math grade is up to professional interpretation.</p>
+<p>One of the most clear limitations of this study and analysis was the way the data was collected. The information given was insufficient to ascertain if the student’s grades were sufficiently independent of one another, and we have no indication that the data was collected randomly. Additionally, many of the factors were scored on a Likert scale, making our results less clear and interpretable.</p>
+<p>As far as next steps, further inquiry into the method of data collection is necessary. Fitting a logistic regression model predicting whether students pass a class could also be an innovative direction. If given the funds, we could collect new data from a broader population and ask the same question.</p>
 </section>
 </section>
 <section id="a-new-direction-with-ai" class="level2">
 <h2 class="anchored" data-anchor-id="a-new-direction-with-ai">A new direction with AI</h2>
-<p>We used AI to make an application that allow the user to pick which variables are included in the model and show the RMSE of the specific model and a plot of the fitted model line through the datapoints. The app has options to turn on or off the different predictors in the model and see how that affects the model fit on the response variable (the student’s final grade). It’s basis is the starting model which only includes the numeric variables.</p>
+<p>We used AI to make an application that allows the user to pick which variables are included in the model (turning them off and on) and see the changes in RMSE, the plot of the fitted model, and therefore how the different predictors affect the model fit on the response variable (the student’s final grade). It’s basis is the starting model.</p>
 <p>URL to the app: <a href="https://aprill235.shinyapps.io/stat330-grade-explorer/" class="uri">https://aprill235.shinyapps.io/stat330-grade-explorer/</a></p>
 <p>Details are in the <a href="./ai-use.html">AI-use record</a>.</p>
-</section>
-<section id="what-this-means" class="level2">
-<h2 class="anchored" data-anchor-id="what-this-means">What this means</h2>
-<p>As shown by our model selection, three important variables in predicting a Portuguese student’s final grade in math are mother’s education, sex and past class failures. These variables account for around 16% of the variation in final math grade. Both mother’s education and failures appeared to be statistically significant but whether they are practically important for predicting final math grade is up to personal interpretation.</p>
-<p>One of the most clear limitations of this study and analysis was the way the data was collected. The information given was insufficient to ascertain if the student’s grades were sufficiently independent of one another, and we have no indication that the data was collected randomly. Additionally, many of the factors were scored on a Likert scale, making our results less clear and interpretable.</p>
-<p>As far as next steps, further inquiry into the method of data collection is necessary. Fitting a logistic regression model predicting whether students pass a class could also be an innovative direction. If given the funds, we could collect new data from a broader population and ask the same question.</p>
 </section>
 <section id="appendix" class="level2">
 <h2 class="anchored" data-anchor-id="appendix">Appendix</h2>

@@ -13,7 +13,7 @@ description: "A student project website, built with GitHub pages, which examines
 
 Student's grades often act as a filter for further opportunity, whether it be further schooling, scholarships, or job opportunities. By understanding what best predicts academic success teachers, parents, and students can best set themselves up for success both during their education and afterward. Using data collected from two different Portuguese schools, we intend to find out which predictors in the dataset are the best at predicting final grades in secondary education in Portuguese schools. We would also like to investigate specific relationships, such as that between student’s relationships (familial and friends) and their final grade in math. The intended audience is both educators and students in secondary Portuguese education.
 
-We found our data on the UCI Machine Learning Library. There are 395 columns and 33 columns seen in the data set, representing 395 individual students from two Portuguese high schools. There are 33 features recorded for each student, recording grades, demographic, school, and social information. This data was collected using school reports and questionnaires. For this project, we will be using final grade in mathematics as the response, which is a numeric variable from 0 to 20. There are many candidate predictors as detailed below. We are specifically interested in the number of absences, age, quality of family relationships and time spent going out with friends. Because this data numerically describes the quality of student’s relationships, it should be able to help answer our question of how those relationships relate to their final grade in math. The data is limited because all of the numeric variables are integers, and many of them are actually categorical.
+We found our data on the UCI Machine Learning Library. There are 395 columns and 33 columns seen in the data set, representing 395 individual students from two Portuguese high schools. There are 33 features recorded for each student, recording grades, demographic, school, and social information. This data was collected using school reports and questionnaires. For this project, we will be using final grade in mathematics as the response, which is a numeric variable from 0 to 20. We are specifically interested in the number of absences, age, quality of family relationships and time spent going out with friends. Because this data numerically describes the quality of student’s relationships, it should be able to help answer our question of how those relationships relate to their final grade in math. The data is limited because all of the numeric variables are integers, and many of them are actually categorical.
 
 ## What the baseline shows
 
@@ -44,11 +44,11 @@ starting_mod <- lm(G3 ~ Medu + Fedu + studytime + failures + famrel + freetime +
 summary(starting_mod)
 ```
 
-Our initial model only uses the numeric variables within the dataset. We found that it did not do a good job of predicting final grades in math for Portuguese students. In fact, the predictors only accounted for about 15% of the response. The p-value was significant at 2.266e-11, which suggests that some of the predictors should be kept.
+Our initial model only uses the numeric variables within the dataset. It was not very successful, and the predictors only accounted for about 15% of the response, accounting for number of predictors. The p-value was significant at 2.266e-11, which suggests that some of the predictors should be kept.
 
-One significant coefficient is how much time the student spends going out a week- which was measured in the survey on a scale of 1 to 5. According to this model, holding all other included predictors constant, if the amount of time spent going out with friends increases by 1 objective unit (on the survey scale), we estimate that the student's final grade would decrease by 0.652 points (on a scale from 1 to 20) on average.
+One significant coefficient is the time the student spends going out in a week - measured on a scale of 1 to 5. According to this model, holding all other included predictors constant, if the amount of time spent going out with friends increases by 1 objective unit (on the survey scale), we estimate that the student's final grade would decrease by 0.652 points (on a scale from 1 to 20) on average.
 
-One very obvious limitation is that the numerical data is measured on a scale of 1 to 5, especially here in the case of time spent going out with friends. Because of the way this data was collected, this makes it harder for our regression model to get into the specifics and thereby our study is bound to be less specifically interpretable.
+One limitation is that the numerical data is measured on a scale of 1 to 5, especially here in the case of time spent going out with friends. This will affect negatively affect our interpretability and assumptions. 
 
 ```{r}
  # Corrplot
@@ -56,13 +56,13 @@ corrplot::corrplot(cor(data_set1), method = "circle", type = "upper", diag = FAL
 mar=c(0,0,5,0))
 ```
 
-This correlation plot shows that not very many of our numerical predictors in the initial model are correlated. The highest correlation is between mother's and father's education (Medu and Fedu), and failures and final grade (G3). 
+This correlation plot shows few of our numerical predictors in the initial model are correlated. The highest correlation is between mother's and father's education (Medu and Fedu), and failures and final grade (G3). 
 
 ## Going beyond the baseline
 
 ### Which predictors are best?
 
-Our starting research question asks which predictors best predict a Portuguese student's final grade in math. To do that, we used three different model selection tools: LASSO, best subsets, and cross validation, comparing the RMSE of our top models. 
+To determine which predictors best predict a Portuguese student's final grade in math we used three different model selection tools: LASSO, best subsets, and cross validation. 
 
 First, we started with LASSO. 
 ```{r}
@@ -119,11 +119,9 @@ data_set2 <- data_set |>
 lasso_mod_min <- lm(G3 ~ ., data = data_set2)
 ```
 
-LASSO picked the model by choosing the predictors that resulted in a model with the lowest mean squared error. This increase the bias and decreased the variance. 
+LASSO picked the model by shrinking the coefficients, increasing the bias and decreasing the variance. With a higher lamba penalty, it eliminated all predictors except failures. 
 
-The model that LASSO chose (with the higher penalty) selected a model with only failures.
-
-Next, we used best subsets (with a subsection of 15 of the dataset's original predictors, chosen by LASSO) to produce the top model choices. Best subsets chose the top two models based on the lowest BIC. 
+We used best subsets (with a subset of 15 of the dataset's original predictors) to produce the top two model choices based on the lowest BIC. It selected two models which contained mother's education and failures, and the second also included student sex. 
 ```{r}
 #| output: false 
 ### Best Subsets 
@@ -146,9 +144,8 @@ best_subsets_bic <- bestglm(
 best_subsets_bic$BestModels
 ```
 
-Best subsets with BIC chose two similar models: both contained  mother's education and failures, and the second also included the sex of the student. 
 
-Then, we compared the five models (one from LASSO, two from BIC, our starting model, and the full model with all the predictors) and used cross-validation to compare the held-out MSE between the models. These MSEs are graphed in the colored boxpots below. 
+We compared five models (one from LASSO, two from BIC, our starting model, and the full model with all the predictors) and used cross-validation to compare their held-out MSE. These MSEs are graphed in the colored boxpots below. 
 ```{r}
 #| output: false
 # Compare Models
@@ -204,9 +201,9 @@ ggplot(cv_results, aes(x = reorder(model, mse), y = mse, fill = model)) +
   theme_minimal()
 ```
 
-All five of the models had similar results, but, as seen in the visual above, the second best subsets model had a slightly better mean MSE. 
+All five models had similar results, but, as seen in the visual above, the second best subsets model had a slightly better mean MSE. 
 
-We also tested the differences between best subsets model 1 and 2 on the same cross-validation fold to see if the differences in MSE were based on fold to fold variation. 
+We tested the differences between best subsets model 1 and 2 on the same cross-validation fold to see if the differences in MSE were based on fold to fold variation. 
 ```{r}
 #| output: false
 # Test whether best subsets v. 1 or v. 2 are better
@@ -233,12 +230,12 @@ ggplot(paired_diffs, aes(x = diff_mse)) +
   theme_minimal()
 ```
 
-We conclude that best subsets model 2 performed slightly better (with the predictors of sex, mother's education, and failures) and chose it as our final model. 
+We conclude that best subsets model 2 performed slightly better and chose it as our final model. 
 
 
 ### Are there any unduly influential observations? 
 
-We wanted to check the VIFs for our final model to check for unusually influencial observations. 
+We checked the VIFs for our final model to identify influencial observations. 
 ```{r}
 #| output: false
 # FINAL MODEL
@@ -261,10 +258,10 @@ mod_influence |> slice_max(abs(std_resid), n = 3) |> select(row, std_resid)
 mod_influence |> slice_max(cooks_d, n = 3) |> select(row, cooks_d)
 ```
 
-There were no VIFs above 10 (the general cutoff), and the leverages and Cook's distances were also all relatively low. The highest standard residual is -2.93, which is about 3 grade points out of 20, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations in this dataset. 
+No VIFs are above 10 (the general cutoff), and the leverages and Cook's distances were also all relatively low. The highest standard residual is -2.93, a 15% difference in final grade score. Therefore, we are not too concerned about influential observations in this dataset. 
 
 
-### Our final model
+### Our final model and what it means
 
 $\text{Final Grade}_i = \beta_0 + \beta_1 I(sex_i = male) + \beta_2 (Medu_i) + \beta_3 (failures_i) + \epsilon_i$
 
@@ -275,28 +272,25 @@ $\epsilon_i\overset{\text{iid}}{\sim}N(0,\sigma^2)$
 summary(final_mod)
 ```
 
-Our final model has an $R^2$ of 0.1599 (and an adjusted $R^2$ of 0.1535), which means that mother's education and past class failures account for about 16% of the variation in a similar Portuguese student's final grade in math.
+Our final model, which uses mother's educaiton, class failures, and sex, has an $R^2$ of 0.1599 (and an adjusted $R^2$ of 0.1535), which means that mother's education, sex, and past class failures account for about 16% of the variation in a similar Portuguese student's final grade in math. Past class failures appears to have a statistically significant association with final math grade. Holding mother's education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.
 
-Past class failures appears to have a statistically significant association with final math grade. Holding mother's education and sex constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.
-
-## A new direction with AI
-
-We used AI to make an application that allow the user to pick which variables are included in the model and show the RMSE of the specific model and a plot of the fitted model line through the datapoints. The app has options to turn on or off the different predictors in the model and see how that affects the model fit on the response variable (the student's final grade). It's basis is the starting model which only includes the numeric variables.
-
-URL to the app: <https://aprill235.shinyapps.io/stat330-grade-explorer/>
-
-Details are in the [AI-use record](ai-use.qmd).
-
-## What this means
-
-As shown by our model selection, three important variables in predicting a Portuguese student's final grade in math are mother's education, sex and past class failures. These variables account for around 16% of the variation in final math grade. Both mother's education and failures appeared to be statistically significant but whether they are practically important for predicting final math grade is up to personal interpretation.
+These three predictors are statistically significant, but whether they are practically important for predicting final math grade is up to professional interpretation.
 
 One of the most clear limitations of this study and analysis was the way the data was collected. The information given was insufficient to ascertain if the student's grades were sufficiently independent of one another, and we have no indication that the data was collected randomly. Additionally, many of the factors were scored on a Likert scale, making our results less clear and interpretable.
 
 As far as next steps, further inquiry into the method of data collection is necessary. Fitting a logistic regression model predicting whether students pass a class could also be an innovative direction. If given the funds, we could collect new data from a broader population and ask the same question.
 
-## Appendix
 
+## A new direction with AI
+
+We used AI to make an application that allows the user to pick which variables are included in the model (turning them off and on) and see the changes in RMSE, the plot of the fitted model, and therefore how the different predictors affect the model fit on the response variable (the student's final grade). It's basis is the starting model.
+
+URL to the app: <https://aprill235.shinyapps.io/stat330-grade-explorer/>
+
+Details are in the [AI-use record](ai-use.qmd).
+
+## Appendix
+e
 ### Checking LINE Assumptions
 ```{r}
 # LINE assumptions
