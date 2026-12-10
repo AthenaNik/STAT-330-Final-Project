@@ -8,9 +8,6 @@ description: "A student project website, built with GitHub pages, which examines
 
 **Narrative word count:** Replace with a number from 750 to 1,000.
 
-::: callout-tip
-This template suggests one way to tell the story. You may rename, combine, or reorder headings and add, remove, or move code chunks. Use plots, tables, selected model output, and prose in whatever combination best communicates your evidence. Keep every required part easy to find, use no more than four primary figures or tables, and delete this note and all bold prompts before submitting.
-:::
 
 ## The question
 
@@ -20,13 +17,8 @@ We found our data on the UCI Machine Learning Library. There are 395 columns and
 
 ## What the baseline shows
 
-Our initial model only uses the numeric variables within the dataset. We found that it did not do a good job of predicting final grades in math for Portuguese students. In fact, the predictors only accounted for about 15% of the response. The p-value was significant at 2.266e-11, which suggests that some of the predictors should be kept. This suggests that we need to identify different predictors, which we could do through best subsets.
-
-One significant coefficient is how much time the student spends going out a week- which was measured in the survey on a scale of 1 to 5. According to this model, holding all other included predictors constant, if the amount of time spent going out with friends increases by 1 objective unit (on the survey scale), we estimate that the student's final grade would decrease by 0.652 points (on a scale from 1 to 20) on average.
-
-One very obvious limitation is that the numerical data is measured on a scale of 1 to 5, especially here in the case of time spent going out with friends. Because of the way this data was collected, this makes it harder for our regression model to get into the specifics and thereby our study is bound to be less specifically interpretable.
-
 ```{r}
+#| output: false
 # Load packages and read the data with a relative path or reproducible step.
 # Show only a compact check of dimensions and variables.
 library(tidyverse)
@@ -44,11 +36,19 @@ summary(data_set)
 # Select the variables that are doubles
 data_set1 <- data_set|>
     select_if(is.double)
-
+```
+``` {r}
+#| output: false
 # This is a starting model that includes only the numeric variables
 starting_mod <- lm(G3 ~ Medu + Fedu + studytime + failures + famrel + freetime + goout + Walc + health + absences, data = data_set1)
 summary(starting_mod)
 ```
+
+Our initial model only uses the numeric variables within the dataset. We found that it did not do a good job of predicting final grades in math for Portuguese students. In fact, the predictors only accounted for about 15% of the response. The p-value was significant at 2.266e-11, which suggests that some of the predictors should be kept. This suggests that we need to identify different predictors, which we could do through best subsets.
+
+One significant coefficient is how much time the student spends going out a week- which was measured in the survey on a scale of 1 to 5. According to this model, holding all other included predictors constant, if the amount of time spent going out with friends increases by 1 objective unit (on the survey scale), we estimate that the student's final grade would decrease by 0.652 points (on a scale from 1 to 20) on average.
+
+One very obvious limitation is that the numerical data is measured on a scale of 1 to 5, especially here in the case of time spent going out with friends. Because of the way this data was collected, this makes it harder for our regression model to get into the specifics and thereby our study is bound to be less specifically interpretable.
 
 ```{r}
  # Corrplot
@@ -56,13 +56,17 @@ corrplot::corrplot(cor(data_set1), method = "circle", type = "upper", diag = FAL
 mar=c(0,0,5,0))
 ```
 
+This correlation plot shows that not very many of our numerical predictors in the initial model are correlated. The highest correlation is between mother's and father's education (Medu and Fedu), and failures and final grade (G3). 
+
 ## Going beyond the baseline
 
-**Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
+### Which predictors are best?
 
-### Method 1: Best Subsets to select the Best Predictors
+Our starting research question asks which predictors will be best in predicting and estimating a Portuguese student's final grade in math. To do that, we used three different model selection tools: LASSO, best subsets, and cross validation, comparing the RMSE of our top models. 
 
+First, we started with LASSO. 
 ```{r}
+#| output: false
 # We need to remove some predictor variables
 # Lasso using MSE. We chose not to use Best Subsets because we had more than 15 candidate predictors. 
 set.seed(330)
@@ -77,9 +81,14 @@ data_lasso_cv <- cv.glmnet(
   type.measure = "mse",
   nfolds = 10
 )
+```
 
+```{r}
 plot(data_lasso_cv)
+```
 
+```{r}
+#| output: false
 data_lasso_coef <- as.matrix(
   coef(data_lasso_cv, s = "lambda.min")
 )
@@ -102,14 +111,22 @@ vars_1se <- setdiff(
 )
 vars_1se
 
-# 1se only includes failures. That will defininetely be included in the final model. We will now remove the rest of the variables that LASSO excluded. 
+# 1se only includes failures. That will definitely be included in the final model. We will now remove the rest of the variables that LASSO excluded. 
 data_set2 <- data_set |>
   select(-school, -guardian, -nursery, -Walc)
 
 # Model with data_set2
 lasso_mod_min <- lm(G3 ~ ., data = data_set2)
+```
+
+LASSO picked the model by choosing the predictors that resulted in a model with the lowest mean squared error. This increase the bias and decreased the variance. 
+
+The model that LASSO chose (with the higher penalty) selected a model with only the predictor of failures.
 
 
+Next, we used best subsets (with a subsection of 15 of the dataset's original predictors, chosen by LASSO) to produce the top model choices. Best subsets chose the top two models based on the lowest BIC. 
+```{r}
+#| output: false 
 ### Best Subsets 
 # Best subsets requires 15 variables. We are going to remove some. 
 data_set3 <- data_set2 |>
@@ -128,7 +145,14 @@ best_subsets_bic <- bestglm(
 )
 
 best_subsets_bic$BestModels
+```
 
+Best subsets with BIC chose two similar models: one with mother's education and failures and the second with mother's education, failures, and sex of the student. 
+
+
+Then, we compared the five models (one from LASSO, two from BIC, our starting model, and the full model with all the predictors) and used cross-validation to compare the held-out MSE between the models. These MSEs are graphed in the colored boxpots below. 
+```{r}
+#| output: false
 # Compare Models
 # Make a model with everything
 full_mod <- lm(G3 ~ ., data = data_set)
@@ -172,13 +196,22 @@ cv_results |>
     .groups  = "drop"
   ) |>
   arrange(mean_mse)
+```
 
+```{r}
 # Boxplot comparison
 ggplot(cv_results, aes(x = reorder(model, mse), y = mse, fill = model)) +
   geom_boxplot(show.legend = FALSE) +
   labs(x = "Model", y = "Held-out MSE") +
   theme_minimal()
+```
 
+All five of the models had similar results, but, as one can see in the visual above, the second best subsets model had a slightly better mean MSE. 
+
+
+We also tested the differences between best subsets model 1 and best subsets model 2 on the same cross-validation fold to see if the differences in MSE were based on fold to fold variation or not. 
+```{r}
+#| output: false
 # Test whether best subsets v. 1 or v. 2 are better
 paired_diffs <- folds |>  
   mutate(  
@@ -193,16 +226,26 @@ paired_diffs |>
     sd_diff = sd(diff_mse),  
     prop_best1_better = mean(diff_mse < 0)  
   )  
+```
 
+```{r}
 ggplot(paired_diffs, aes(x = diff_mse)) +  
   geom_histogram(bins = 20, fill = "steelblue", color = "white") +  
   geom_vline(xintercept = 0, linetype = "dashed", color = "red") +  
   labs(x = "MSE Difference (best_sub1 - best_sub2)", y = "Count") +  
   theme_minimal()
+```
+
+We conclude that best subsets model 2 performed slightly better, so we chose best subsets model 2 (with the predictors of sex, mother's education, and failures) as our final model. 
 
 
+### Are there any unduly influential observations? 
+
+Additionally, we wanted to check the VIFs for our final model to make sure that we didn't have any unusually influencial observations. 
+```{r}
+#| output: false
 # FINAL MODEL
-final_mod <- best_subsets1
+final_mod <- best_subsets2
 
 # maximum VIF, mean VIF
 c(max_vif = max(vif(final_mod)), mean_vif = mean(vif(final_mod)))
@@ -219,39 +262,35 @@ mod_influence <- data_set |>
 mod_influence |> slice_max(leverage, n = 3) |> select(row, leverage)
 mod_influence |> slice_max(abs(std_resid), n = 3) |> select(row, std_resid)
 mod_influence |> slice_max(cooks_d, n = 3) |> select(row, cooks_d)
-
-
 ```
 
-### Replace with a question or finding
+There were no VIFs above 10 (which is the general cutoff), and the leverages and Cook's distances were also all relatively low. The highest standard residual is -2.93, which is about 3 grade points out of 20, which is about a 15% difference in final grade score. Therefore, we are not too concerned about influential observations in this dataset. 
 
-**Present one method and its most useful evidence.**
+
+### Our final model
+
+$\text{Final Grade}_i = \beta_0 + \beta_1 I(sex_i = male) + \beta_2 (Medu_i) + \beta_3 (failures_i) + \epsilon_i$
+
+$\epsilon_i\overset{\text{iid}}{\sim}N(0,\sigma^2)$
 
 ```{r}
-# Analysis code for this part.
+#| output: false
+summary(final_mod)
 ```
 
-### Replace with another question or finding
+Our final model has an $R^2$ of 0.1599 (and an adjusted $R^2$ of 0.1535), which means that mother's education and past class failures account for about 16% of the variation in a similar Portuguese student's final grade in math.
 
-**Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
-
-```{r}
-# Analysis code for this part.
-```
+We can also see that past class failures appears to have a statistically significant association with final math grade. Holding mother's education constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.0612 (out of 20) point decrease in their final math grade, on average.
 
 ## A new direction with AI
 
-**Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
-
-We used AI to make an application that allow the user to pick which variables are included in the model and show the RMSE of the specific model and a plot of the fitted model line through the datapoints. The app have options to turn on or off the different predictors in the model and see how that affects the model fit on the response variable (the student's final grade). It's basis is the starting model which only includes the numeric variables.
+We used AI to make an application that allow the user to pick which variables are included in the model and show the RMSE of the specific model and a plot of the fitted model line through the datapoints. The app has options to turn on or off the different predictors in the model and see how that affects the model fit on the response variable (the student's final grade). It's basis is the starting model which only includes the numeric variables.
 
 URL to the app: <https://aprill235.shinyapps.io/stat330-grade-explorer/>
 
 Details are in the [AI-use record](ai-use.qmd).
 
 ## What this means
-
-**Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
 
 As shown by our model selection, the two best variables (according to the methods above) to predict a Portuguese student's final grade in math are the student's mother's education level and past class failures. These variables account for around 14% of the variation in final math grade (see Appendix). Both mother's education and failures appeared to be statistically significant (see Appendix) but whether they are practically important for predicting final math grade is up to personal interpretation.
 
@@ -261,6 +300,7 @@ As far as next steps, further inquiry into the method of data collection is nece
 
 ## Appendix
 
+### Checking LINE Assumptions
 ```{r}
 # LINE assumptions
 
@@ -306,9 +346,11 @@ The histogram of the residuals and the Q-Q plot show that the residuals are pret
 
 Finally, the fitted vs. residuals plot makes the residuals look like they are depended on the fitted values-- the higher the fitted value, the more variation in the residuals. However, the Breusch-Pagan test shows that the residuals appear to be fairly equal, so we are not too concerned.
 
+
+### Attempting a log transformation 
 ```{r}
 # attempting a log transformation
-log_mod <- lm(log1p(G3) ~ log1p(Medu) + log1p(failures), data = data_set) # must do log1p because there are 0s in G3, Medu, and failures
+log_mod <- lm(log1p(G3) ~ sex + log1p(Medu) + log1p(failures), data = data_set) # must do log1p because there are 0s in G3, Medu, and failures
 
 
 # LINE assumptions with the log transformation
@@ -342,22 +384,12 @@ data_set |>
 # breusch-pagan
 library(lmtest)
 bptest(log_mod)
-
 ```
 
 As shown in the above code, the log transformation did essentially nothing helpful. We will proceed with our original model.
-
-```{r}
-summary(final_mod)
-```
-
-As shown in the summary of our model, we have an $R^2$ of 0.148 (and an adjusted $R^2$ of 0.144), which means that mother's education and past class failures account for about 14% of the variation in a similar Portuguese student's final grade in math.
-
-We can also see that past class failures appears to have a statistically significant association with final math grade. Holding mother's education constant, we estimate that an increase of 1 past class failure for a particular student is associated with a 2.017 (out of 20) point decrease in their final math grade, on average.
 
 ## Data and code
 
 - **Data:** [Student Performance - UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/320/student+performance). This dataset is licensed under a [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/legalcode) (CC BY 4.0) license. This allows for the sharing and adaptation of the datasets for any purpose, provided that the appropriate credit is given.
 - **Repository:** https://github.com/AthenaNik/STAT-330-Final-Project
 - [AI-use record](ai-use.qmd)
-- **Other sources:** Cite package documentation, articles, code, and other sources that materially informed the work.
